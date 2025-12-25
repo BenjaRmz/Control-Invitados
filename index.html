@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Invitados - Sistema de Eventos</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 25px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .guest-list {
+            margin-top: 30px;
+        }
+
+        .guest-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .guest-info {
+            flex: 1;
+        }
+
+        .guest-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .guest-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .guest-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .qr-container {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        #reader {
+            max-width: 500px;
+            margin: 0 auto;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .welcome-screen {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .welcome-screen h2 {
+            color: #10b981;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .welcome-screen .table-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 5em;
+            font-weight: bold;
+            padding: 40px;
+            border-radius: 20px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status-arrived {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-pending {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .tab-btn {
+                min-width: 100px;
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Sistema de Control de Invitados</h1>
+            <p>Gestiona tu evento de manera profesional</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="showTab('admin')">👥 Administrar Invitados</button>
+            <button class="tab-btn" onclick="showTab('scanner')">📱 Escanear QR</button>
+            <button class="tab-btn" onclick="showTab('stats')">📊 Estadísticas</button>
+        </div>
+
+        <!-- PANEL DE ADMINISTRACIÓN -->
+        <div id="admin" class="tab-content active">
+            <h2 style="margin-bottom: 20px; color: #333;">Registrar Nueva Invitación</h2>
+            
+            <form id="guestForm" onsubmit="addGuest(event)">
+                <div class="form-group">
+                    <label>Nombre del Invitado Principal</label>
+                    <input type="text" id="guestName" required placeholder="Ej: Juan Pérez">
+                </div>
+
+                <div class="form-group">
+                    <label>Número de Personas</label>
+                    <input type="number" id="guestCount" required min="1" placeholder="Ej: 4">
+                </div>
+
+                <div class="form-group">
+                    <label>Número de Mesa</label>
+                    <input type="number" id="tableNumber" required min="1" placeholder="Ej: 5">
+                </div>
+
+                <button type="submit" class="btn btn-primary">✨ Agregar Invitación</button>
+            </form>
+
+            <div class="guest-list">
+                <h2 style="margin-bottom: 20px; color: #333;">Lista de Invitados</h2>
+                <div id="guestListContainer"></div>
+            </div>
+        </div>
+
+        <!-- ESCÁNER QR -->
+        <div id="scanner" class="tab-content">
+            <h2 style="margin-bottom: 20px; color: #333; text-align: center;">Escanear Código QR</h2>
+            
+            <div id="scannerAlert"></div>
+            
+            <div id="reader"></div>
+
+            <div id="welcomeMessage" style="display: none;"></div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button id="startScanBtn" class="btn btn-primary" onclick="startScanner()">📷 Iniciar Escáner</button>
+                <button id="stopScanBtn" class="btn btn-danger" onclick="stopScanner()" style="display: none;">⏹️ Detener Escáner</button>
+            </div>
+        </div>
+
+        <!-- ESTADÍSTICAS -->
+        <div id="stats" class="tab-content">
+            <h2 style="margin-bottom: 20px; color: #333;">Estadísticas del Evento</h2>
+            
+            <div class="stats" id="statsContainer"></div>
+
+            <h3 style="margin: 30px 0 20px; color: #333;">Detalle de Asistencia</h3>
+            <div id="attendanceList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos en memoria
+        let guests = [];
+        let html5QrCode = null;
+        let isScanning = false;
+
+        // Cargar datos guardados
+        function loadData() {
+            const saved = localStorage.getItem('eventGuests');
+            if (saved) {
+                guests = JSON.parse(saved);
+                renderGuestList();
+                updateStats();
+            }
+        }
+
+        // Guardar datos
+        function saveData() {
+            localStorage.setItem('eventGuests', JSON.stringify(guests));
+        }
+
+        // Agregar invitado
+        function addGuest(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('guestName').value;
+            const count = parseInt(document.getElementById('guestCount').value);
+            const table = parseInt(document.getElementById('tableNumber').value);
+
+            const guest = {
+                id: Date.now().toString(),
+                name: name,
+                count: count,
+                table: table,
+                arrived: false,
+                arrivalTime: null
+            };
+
+            guests.push(guest);
+            saveData();
+            renderGuestList();
+            updateStats();
+            
+            document.getElementById('guestForm').reset();
+            alert('✅ Invitación agregada correctamente');
+        }
+
+        // Renderizar lista de invitados
+        function renderGuestList() {
+            const container = document.getElementById('guestListContainer');
+            
+            if (guests.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">No hay invitados registrados aún</p>';
+                return;
+            }
+
+            container.innerHTML = guests.map(guest => `
+                <div class="guest-card">
+                    <div class="guest-info">
+                        <h3>
+                            ${guest.name}
+                            ${guest.arrived ? '<span class="status-badge status-arrived">✓ Llegó</span>' : '<span class="status-badge status-pending">⏳ Pendiente</span>'}
+                        </h3>
+                        <p>👥 ${guest.count} personas | 🪑 Mesa ${guest.table}</p>
+                        ${guest.arrivalTime ? `<p style="font-size: 12px; color: #888;">Llegada: ${new Date(guest.arrivalTime).toLocaleString('es-MX')}</p>` : ''}
+                    </div>
+                    <div class="guest-actions">
+                        <button class="btn btn-primary" onclick="showQR('${guest.id}')">📱 Ver QR</button>
+                        <button class="btn btn-danger" onclick="deleteGuest('${guest.id}')">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Mostrar QR
+        function showQR(guestId) {
+            const guest = guests.find(g => g.id === guestId);
+            if (!guest) return;
+
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            `;
+
+            modal.innerHTML = `
+                <div style="background: white; padding: 30px; border-radius: 15px; text-align: center; max-width: 400px;">
+                    <h2 style="margin-bottom: 20px;">${guest.name}</h2>
+                    <p style="color: #666; margin-bottom: 20px;">👥 ${guest.count} personas | 🪑 Mesa ${guest.table}</p>
+                    <div id="qrcode-${guest.id}"></div>
+                    <p style="margin-top: 20px; font-size: 14px; color: #888;">Guarda este QR para el día del evento</p>
+                    <button class="btn btn-primary" onclick="this.parentElement.parentElement.remove()" style="margin-top: 20px;">Cerrar</button>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            // Generar QR
+            new QRCode(document.getElementById(`qrcode-${guest.id}`), {
+                text: guest.id,
+                width: 256,
+                height: 256
+            });
+
+            modal.onclick = (e) => {
+                if (e.target === modal) modal.remove();
+            };
+        }
+
+        // Eliminar invitado
+        function deleteGuest(guestId) {
+            if (confirm('¿Estás seguro de eliminar esta invitación?')) {
+                guests = guests.filter(g => g.id !== guestId);
+                saveData();
+                renderGuestList();
+                updateStats();
+            }
+        }
+
+        // Iniciar escáner
+        function startScanner() {
+            if (isScanning) return;
+
+            html5QrCode = new Html5Qrcode("reader");
+            
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: 250 },
+                onScanSuccess,
+                onScanError
+            ).then(() => {
+                isScanning = true;
+                document.getElementById('startScanBtn').style.display = 'none';
+                document.getElementById('stopScanBtn').style.display = 'inline-block';
+            }).catch(err => {
+                showAlert('Error al iniciar la cámara. Por favor, permite el acceso a la cámara.', 'error');
+            });
+        }
+
+        // Detener escáner
+        function stopScanner() {
+            if (!isScanning) return;
+
+            html5QrCode.stop().then(() => {
+                isScanning = false;
+                document.getElementById('startScanBtn').style.display = 'inline-block';
+                document.getElementById('stopScanBtn').style.display = 'none';
+            });
+        }
+
+        // Cuando se escanea exitosamente
+        function onScanSuccess(decodedText) {
+            const guest = guests.find(g => g.id === decodedText);
+            
+            if (!guest) {
+                showAlert('⚠️ Invitación no encontrada. Por favor verifica el código QR.', 'error');
+                return;
+            }
+
+            if (guest.arrived) {
+                showAlert(`⚠️ ${guest.name} ya fue registrado. Llegó a las ${new Date(guest.arrivalTime).toLocaleTimeString('es-MX')}`, 'warning');
+                return;
+            }
+
+            // Marcar como llegado
+            guest.arrived = true;
+            guest.arrivalTime = Date.now();
+            saveData();
+            updateStats();
+
+            // Mostrar mensaje de bienvenida
+            showWelcomeMessage(guest);
+            
+            // Detener escáner temporalmente
+            stopScanner();
+        }
+
+        function onScanError(errorMessage) {
+            // Ignorar errores de escaneo continuo
+        }
+
+        // Mostrar mensaje de bienvenida
+        function showWelcomeMessage(guest) {
+            const welcomeDiv = document.getElementById('welcomeMessage');
+            welcomeDiv.style.display = 'block';
+            welcomeDiv.innerHTML = `
+                <div class="welcome-screen">
+                    <h2>¡Bienvenido!</h2>
+                    <h3 style="color: #333; margin-bottom: 20px;">${guest.name}</h3>
+                    <p style="font-size: 1.5em; color: #666; margin-bottom: 10px;">Tu mesa es:</p>
+                    <div class="table-number">${guest.table}</div>
+                    <p style="font-size: 1.2em; color: #666;">👥 ${guest.count} personas</p>
+                    <button class="btn btn-success" onclick="hideWelcome()" style="margin-top: 30px; font-size: 1.2em;">Continuar Escaneando</button>
+                </div>
+            `;
+        }
+
+        function hideWelcome() {
+            document.getElementById('welcomeMessage').style.display = 'none';
+            startScanner();
+        }
+
+        // Mostrar alerta
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('scannerAlert');
+            alertDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            
+            setTimeout(() => {
+                alertDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        // Actualizar estadísticas
+        function updateStats() {
+            const total = guests.length;
+            const arrived = guests.filter(g => g.arrived).length;
+            const pending = total - arrived;
+            const totalPeople = guests.reduce((sum, g) => sum + g.count, 0);
+            const arrivedPeople = guests.filter(g => g.arrived).reduce((sum, g) => sum + g.count, 0);
+
+            document.getElementById('statsContainer').innerHTML = `
+                <div class="stat-card">
+                    <h3>${total}</h3>
+                    <p>Invitaciones Totales</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${arrived}</h3>
+                    <p>Han Llegado</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${pending}</h3>
+                    <p>Pendientes</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${arrivedPeople}/${totalPeople}</h3>
+                    <p>Personas Presentes</p>
+                </div>
+            `;
+
+            // Lista de asistencia
+            const attendanceList = document.getElementById('attendanceList');
+            const sortedGuests = [...guests].sort((a, b) => {
+                if (a.arrived && !b.arrived) return -1;
+                if (!a.arrived && b.arrived) return 1;
+                return 0;
+            });
+
+            attendanceList.innerHTML = sortedGuests.map(guest => `
+                <div class="guest-card">
+                    <div class="guest-info">
+                        <h3>
+                            ${guest.name}
+                            ${guest.arrived ? '<span class="status-badge status-arrived">✓ Llegó</span>' : '<span class="status-badge status-pending">⏳ Pendiente</span>'}
+                        </h3>
+                        <p>👥 ${guest.count} personas | 🪑 Mesa ${guest.table}</p>
+                        ${guest.arrivalTime ? `<p style="font-size: 12px; color: #888;">Llegada: ${new Date(guest.arrivalTime).toLocaleString('es-MX')}</p>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Cambiar pestañas
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'stats') {
+                updateStats();
+            }
+
+            if (tabName !== 'scanner' && isScanning) {
+                stopScanner();
+            }
+        }
+
+        // Inicializar
+        loadData();
+        updateStats();
+    </script>
+</body>
+</html>
